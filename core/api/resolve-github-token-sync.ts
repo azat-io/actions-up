@@ -46,23 +46,25 @@ export function resolveGitHubTokenSync(): undefined | string {
       return directToken
     }
 
+    let sectionPattern = /^\[(?<name>[^\]]+)\]$/u
+    let tokenPattern = /^(?:oauth-token|token)\s*=\s*(?<val>\S[^\n\r]*)$/u
+    let oauthPattern = /^oauthtoken\s*=\s*(?<val>\S[^\n\r]*)$/u
     let currentSection: string | null = null
     for (let rawLine of content.split(/\r?\n/u)) {
       let line = rawLine.trim()
-      let sectionMatch = /^\[(?<name>[^\]]+)\]$/u.exec(line)
+      let sectionMatch = sectionPattern.exec(line)
       if (sectionMatch?.groups) {
         currentSection = sectionMatch.groups['name']!.toLowerCase()
         continue
       }
 
       if (currentSection === 'github') {
-        let tokenMatch =
-          /^(?:oauth-token|token)\s*=\s*(?<val>\S[^\n\r]*)$/u.exec(line)
+        let tokenMatch = tokenPattern.exec(line)
         if (tokenMatch?.groups?.['val']) {
           return tokenMatch.groups['val'].trim()
         }
       } else if (currentSection === 'hub') {
-        let oauthMatch = /^oauthtoken\s*=\s*(?<val>\S[^\n\r]*)$/u.exec(line)
+        let oauthMatch = oauthPattern.exec(line)
         if (oauthMatch?.groups?.['val']) {
           return oauthMatch.groups['val'].trim()
         }

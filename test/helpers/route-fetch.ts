@@ -49,6 +49,36 @@ export type RouteAnswer =
     }
 
 /**
+ * Annotated tag object as the `git/tags` endpoint returns it.
+ */
+export interface TagObjectPayload {
+  /**
+   * Object the tag points at.
+   */
+  object: { sha: string | null; type: 'commit' }
+
+  /**
+   * Tag author and the moment the tag was created.
+   */
+  tagger: { date: string | null }
+
+  /**
+   * Annotation text stored with the Git object, null when absent.
+   */
+  message: string | null
+
+  /**
+   * SHA of the tag object itself.
+   */
+  sha: string
+
+  /**
+   * Short release identifier, such as `v4.2.2`.
+   */
+  tag: string
+}
+
+/**
  * Update of a branch as the repository activity endpoint returns it.
  */
 export interface BranchUpdatePayload {
@@ -84,52 +114,6 @@ export interface BranchUpdatePayload {
 }
 
 /**
- * Annotated tag object as the `git/tags` endpoint returns it.
- */
-export interface TagObjectPayload {
-  /**
-   * Object the tag points at.
-   */
-  object: { sha: string | null; type: 'commit' }
-
-  /**
-   * Tag author and the moment the tag was created.
-   */
-  tagger: { date: string | null }
-
-  /**
-   * Tag message.
-   */
-  message: string | null
-
-  /**
-   * SHA of the tag object itself.
-   */
-  sha: string
-
-  /**
-   * Tag name.
-   */
-  tag: string
-}
-
-/**
- * Git reference as the `git/ref` and `git/matching-refs` endpoints return it.
- */
-export interface ReferencePayload {
-  /**
-   * Object the reference points at: a commit for a lightweight tag or a branch,
-   * a tag object for an annotated tag, and rarely a tree or a blob.
-   */
-  object: { type: 'commit' | 'tree' | 'blob' | 'tag'; sha: string }
-
-  /**
-   * Fully qualified reference name, such as `refs/tags/v4.2.2`.
-   */
-  ref: string
-}
-
-/**
  * Entry of the tags listing as the `tags` endpoint returns it.
  */
 export interface TagListingEntryPayload {
@@ -149,9 +133,25 @@ export interface TagListingEntryPayload {
   zipball_url: string
 
   /**
-   * Tag name.
+   * Short release identifier, such as `v4.2.2`.
    */
   name: string
+}
+
+/**
+ * Git reference as the `git/ref` and `git/matching-refs` endpoints return it.
+ */
+export interface ReferencePayload {
+  /**
+   * Object the reference points at: a commit for a lightweight tag or a branch,
+   * a tag object for an annotated tag, and rarely a tree or a blob.
+   */
+  object: { type: 'commit' | 'tree' | 'blob' | 'tag'; sha: string }
+
+  /**
+   * Fully qualified reference name, such as `refs/tags/v4.2.2`.
+   */
+  ref: string
 }
 
 /**
@@ -176,22 +176,6 @@ export interface ComparisonPayload {
 }
 
 /**
- * Requests the stubbed `fetch` received, in the order they were sent.
- */
-export interface FetchLog {
-  /**
-   * Request headers, with lowercased names.
-   */
-  headers: Record<string, string>[]
-
-  /**
-   * Path and query relative to the GitHub API origin, or the full URL of a
-   * request sent anywhere else, without the fragment.
-   */
-  paths: string[]
-}
-
-/**
  * Branch as the branches endpoint returns it.
  */
 export interface BranchPayload {
@@ -206,9 +190,25 @@ export interface BranchPayload {
   protected: boolean
 
   /**
-   * Branch name.
+   * Short reference identifier, such as `main` or `releases/v4`.
    */
   name: string
+}
+
+/**
+ * Requests the stubbed `fetch` received, in the order they were sent.
+ */
+export interface FetchLog {
+  /**
+   * Request headers, with lowercased names.
+   */
+  headers: Record<string, string>[]
+
+  /**
+   * Path and query relative to the GitHub API origin, or the full URL of a
+   * request sent anywhere else, without the fragment.
+   */
+  paths: string[]
 }
 
 /**

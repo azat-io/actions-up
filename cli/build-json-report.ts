@@ -533,7 +533,7 @@ interface JsonReportLockfile {
   error: string | null
 
   /**
-   * Path of the lockfile.
+   * Location of the file that records pinned workflow dependencies.
    */
   path: string
 }

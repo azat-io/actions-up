@@ -7,12 +7,12 @@ import { createRequestLimiter } from '../../../core/api/create-request-limiter'
  */
 interface PendingRequest {
   /**
-   * Answer the request.
+   * Resolve the pending promise with a response body.
    */
   answer(value: string): void
 
   /**
-   * Fail the request.
+   * Reject the pending promise with the given error.
    */
   fail(error: Error): void
 

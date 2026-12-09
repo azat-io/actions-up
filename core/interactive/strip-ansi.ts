@@ -5,6 +5,7 @@
  * @returns String without ANSI codes.
  */
 export function stripAnsi(string: string): string {
+  let parameterPattern = /[\d;]/u
   let result = ''
   let i = 0
 
@@ -21,7 +22,7 @@ export function stripAnsi(string: string): string {
         if (char === 'm') {
           break
         }
-        if (!/[\d;]/u.test(char)) {
+        if (!parameterPattern.test(char)) {
           result += `${String.fromCharCode(0x1b)}[${string.slice(i - 1, i)}`
           break
         }

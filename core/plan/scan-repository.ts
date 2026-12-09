@@ -130,12 +130,22 @@ export async function scanRepository(
    * lists the file.
    */
   let lockedFiles = new Map<string, LockedFile[]>()
+  let pinningByFile = new Map<string, WorkflowLockfile[]>()
   for (let action of scanResult.actions) {
-    if (action.file !== undefined) {
+    if (action.type === 'external' && action.file !== undefined) {
       let paths = names.get(action.file)!
-      let pinning = lockfiles.filter(lockfile =>
-        paths.some(file => isLockedReference(lockfile, { ...action, file })),
-      )
+      let pinning = pinningByFile.get(action.file)
+      if (!pinning) {
+        pinning = []
+        for (let lockfile of lockfiles) {
+          if (
+            paths.some(file => isLockedReference(lockfile, { ...action, file }))
+          ) {
+            pinning.push(lockfile)
+          }
+        }
+        pinningByFile.set(action.file, pinning)
+      }
       if (pinning.length > 0) {
         action.locked = true
         if (!lockedFiles.has(action.file)) {
